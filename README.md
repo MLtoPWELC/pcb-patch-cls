@@ -3,7 +3,8 @@
 Reference implementation for patch-level defect classification and false-call screening on
 [DsPCBSD+](https://doi.org/10.1038/s41597-024-03656-8) (Scientific Data 11, 811, 2024).
 
-The classifier is a depthwise-separable CNN with dilated blocks and a 16× downsampling factor.
+The classifier is a depthwise-separable CNN with a 16× downsampling factor. Dilated blocks are
+supported (`--dilation`) but were not adopted: dilation at rates 1/2/4 costs 1.6 mAP at convergence.
 It has **34,250 parameters** (multi-label, 9 classes) and **33,474** (binary screening), runs at
 **~1.3 ms per image on a single CPU thread** (batch 1, no quantization), and reaches **0.909 mAP**
 on the 9-class task averaged over three seeds.
@@ -12,8 +13,15 @@ Two task definitions are supported:
 
 | task | samples | label | what it measures |
 |---|---|---|---|
-| `multi9` | one patch per annotated defect box | 9-bit multi-hot | defect classification |
+| `multi9` | one patch per board image, anchored on the largest defect box | 9-bit multi-hot | defect classification |
 | `binary` | the same patches plus in-image negatives | 0/1 | screening / false-call rate at the AOI stage |
+
+## Supplementary results
+
+Results the paper refers to but does not tabulate are in
+[supplementary/RESULTS.md](supplementary/RESULTS.md): depth and width variants, the 60–400 epoch
+budget for all four models, the quantized ONNX export, per-class error counts, and the
+window-displacement test. Each entry names the `results/*.json` it comes from.
 
 ## Repository layout
 
